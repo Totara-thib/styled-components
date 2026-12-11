@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - tmp-ci-run
   workflow_dispatch:
 
 # Superseding a queued or running release is safe: snapshot versions are
@@ -23,11 +24,14 @@ jobs:
       id-token: write
     steps:
       - name: Checkout Repo
+        if: ${{ false }}
         uses: actions/checkout@v4
       - name: Setup pnpm
+        if: ${{ false }}
         uses: pnpm/action-setup@v6.1.0
 
       - name: Setup Node.js
+        if: ${{ false }}
         uses: actions/setup-node@v4.4.0
         with:
           cache: 'pnpm'
@@ -35,9 +39,11 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
 
       - name: Install Dependencies
+        if: ${{ false }}
         run: pnpm install --frozen-lockfile
 
       - name: Create Release Pull Request
+        if: ${{ false }}
         id: changesets
         uses: changesets/action@v1.9.0
         with:
@@ -53,7 +59,7 @@ jobs:
       # body changes; RELEASE_GITHUB_TOKEN is a classic PAT without that scope
       # (cli/cli#13575). Job `pull-requests: write` is enough for REST.
       - name: Enrich Version Packages PR body
-        if: steps.changesets.outputs.pullRequestNumber != ''
+        if: ${{ false }}
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION_PR_BASE_BRANCH: main
@@ -82,13 +88,16 @@ jobs:
       id-token: write
     steps:
       - name: Checkout Repo
+        if: ${{ false }}
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - name: Setup pnpm
+        if: ${{ false }}
         uses: pnpm/action-setup@v6.1.0
 
       - name: Setup Node.js
+        if: ${{ false }}
         uses: actions/setup-node@v4.4.0
         with:
           cache: 'pnpm'
@@ -96,9 +105,11 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
 
       - name: Install Dependencies
+        if: ${{ false }}
         run: pnpm install --frozen-lockfile
 
       - name: Check for pending changesets
+        if: ${{ false }}
         id: changesets
         shell: bash
         run: |
@@ -111,7 +122,7 @@ jobs:
           echo "has_pending=$([ $count -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
       - name: Configure git identity
-        if: steps.changesets.outputs.has_pending == 'true'
+        if: ${{ false }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -119,13 +130,13 @@ jobs:
       # `changeset version` deletes each consumed `.md` from `.changeset/`, so
       # the release-notes step below would find nothing. Stash a copy first.
       - name: Stash pending changesets for release-note generation
-        if: steps.changesets.outputs.has_pending == 'true'
+        if: ${{ false }}
         run: |
           mkdir -p /tmp/changeset-stash
           cp .changeset/*.md /tmp/changeset-stash/
 
       - name: Snapshot version bump (in-place, not committed)
-        if: steps.changesets.outputs.has_pending == 'true'
+        if: ${{ false }}
         run: |
           pnpm changeset version --snapshot prerelease
           # Restore the stashed `.md` files so the release-notes builder can
@@ -142,7 +153,7 @@ jobs:
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build release notes per package
-        if: steps.changesets.outputs.has_pending == 'true'
+        if: ${{ false }}
         shell: bash
         env:
           RELEASE_NOTES_OUTPUT_DIR: /tmp/release-notes
@@ -151,11 +162,11 @@ jobs:
           node scripts/release-notes/build-prerelease-release-notes.ts
 
       - name: Publish to npm test tag
-        if: steps.changesets.outputs.has_pending == 'true'
+        if: ${{ false }}
         run: pnpm release --tag test --no-git-tag
 
       - name: Create git tag + GitHub prerelease per published package
-        if: steps.changesets.outputs.has_pending == 'true'
+        if: ${{ false }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

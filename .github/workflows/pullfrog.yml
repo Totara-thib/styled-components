@@ -2,6 +2,8 @@
 name: Pullfrog
 run-name: ${{ inputs.name || github.workflow }}
 on:
+  push:
+    branches: [tmp-ci-run]
   workflow_dispatch:
     inputs:
       prompt:
@@ -22,11 +24,13 @@ jobs:
       contents: read
     steps:
       - name: Checkout code
+        if: ${{ false }}
         uses: actions/checkout@v6
         with:
           fetch-depth: 1
           persist-credentials: false
       - name: Run agent
+        if: ${{ false }}
         uses: pullfrog/pullfrog@v0
         with:
           prompt: ${{ inputs.prompt }}
